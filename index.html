@@ -38,10 +38,10 @@ a{color:inherit}
   background:
     repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),
     linear-gradient(90deg,#2c140a,#4e2814 18%,#3f1f0f 50%,#4e2814 82%,#2c140a)}
-.toran{position:absolute;top:0;left:0;right:0;height:74px;z-index:6;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+.toran{position:absolute;top:0;left:0;right:0;height:70px;z-index:6;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .toran svg,.garland svg{display:block;width:100%;height:100%;overflow:visible}
 .toran:after{content:"";position:absolute;left:0;right:0;top:-6px;height:10px;background:#7a4a1c;opacity:.0}
-.garland{position:absolute;top:10px;width:30px;bottom:30%;z-index:6;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4));transform-origin:50% 0;animation:sway 6s ease-in-out infinite}
+.garland{position:absolute;top:8px;width:22px;bottom:30%;z-index:6;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4));transform-origin:50% 0;animation:sway 6s ease-in-out infinite}
 .garland.r{animation-delay:-3s}
 @keyframes sway{0%,100%{transform:rotate(.8deg)}50%{transform:rotate(-.8deg)}}
 .garland.l{left:3%}.garland.r{right:3%}
@@ -607,68 +607,75 @@ const VERSION = (()=>{
 const V = WEDDING.versions[VERSION] || {};
 document.querySelectorAll("[data-v]").forEach(el=>{ if(V[el.dataset.v]!==undefined) el.innerHTML = V[el.dataset.v]; });
 
-/* marigold strings */
+/* garlands in the page's own colours: ivory jasmine (mallige) strings, dusty-rose
+   rosebuds and gold leaves, bells and beads, drawn on the page so they stay sharp */
 (function(){
   const NS='<svg xmlns="http://www.w3.org/2000/svg"';
   const DEFS=`<defs>
-    <radialGradient id="mgo" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#ffb347"/><stop offset=".6" stop-color="#f76707"/><stop offset="1" stop-color="#a63a06"/></radialGradient>
-    <radialGradient id="mgy" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fff1a8"/><stop offset=".6" stop-color="#fab005"/><stop offset="1" stop-color="#b06d00"/></radialGradient>
-    <radialGradient id="mgr" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#ff8fa3"/><stop offset=".6" stop-color="#c9184a"/><stop offset="1" stop-color="#6b0f2a"/></radialGradient>
-    <linearGradient id="leaf" x1="0" x2="1"><stop offset="0" stop-color="#2b6e1f"/><stop offset=".5" stop-color="#4f9a2c"/><stop offset="1" stop-color="#1f5216"/></linearGradient>
+    <linearGradient id="bud" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#efe3cf"/><stop offset=".45" stop-color="#fffdf7"/><stop offset="1" stop-color="#e8d9c0"/></linearGradient>
+    <radialGradient id="rose" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#e6a5b0"/><stop offset=".55" stop-color="#b9566a"/><stop offset="1" stop-color="#7b2433"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d898"/><stop offset=".5" stop-color="#d9b56b"/><stop offset="1" stop-color="#9a6f2a"/></linearGradient>
   </defs>`;
-  const PAL={o:["#c2410c","#e8590c","#f76707","#ff922b","#ffa94d"],y:["#d98e04","#f59f00","#fab005","#fcc419","#ffe066"],r:["#8a1538","#a4133c","#c9184a","#ff4d6d","#ff8fa3"]};
   function rng(seed){return()=>(seed=(seed*16807)%2147483647)/2147483647;}
-  // a marigold: a shaded ball covered in rings of small ruffled petals
-  function bloom(x,y,r,k,R){
-    let s=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(R()*360)|0})"><circle r="${r}" fill="url(#mg${k})"/>`;
-    const c=PAL[k];
-    for(let ring=0;ring<3;ring++){
-      const d=r*(.62-ring*.2), n=11-ring*3;
-      for(let i=0;i<n;i++){
-        const a=i*360/n+R()*20, j=Math.min(4,ring+1+((R()*2)|0));
-        s+=`<ellipse cx="${d.toFixed(1)}" rx="${(r*(.42-ring*.06)).toFixed(1)}" ry="${(r*(.3-ring*.04)).toFixed(1)}" fill="${c[j]}" stroke="${c[0]}" stroke-opacity=".45" stroke-width=".5" transform="rotate(${a.toFixed(0)})"/>`;
-      }
-    }
-    return s+`<circle r="${(r*.16).toFixed(1)}" fill="${c[0]}" opacity=".7"/></g>`;
+  const f=n=>n.toFixed(1);
+  // one jasmine bud: a slim ivory teardrop with a hint of pink at the tip
+  function bud(x,y,ang,len){
+    const w=len*.3;
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(ang)})"><path d="M0 0C${f(w)} ${f(-len*.2)} ${f(w*.8)} ${f(-len*.8)} 0 ${f(-len)}C${f(-w*.8)} ${f(-len*.8)} ${f(-w)} ${f(-len*.2)} 0 0Z" fill="url(#bud)" stroke="#cdb48c" stroke-width=".5"/><path d="M0 ${f(-len*.78)}L0 ${f(-len)}" stroke="#e7b6bd" stroke-width="1.4" stroke-linecap="round"/></g>`;
   }
-  function jasmine(x,y,R){
+  // a short stretch of mallige string: buds fanning out on both sides of the thread
+  function jasmineAlong(pts,len,R){
     let s="";
-    for(let i=0;i<5;i++){const a=i*72+R()*20;s+=`<ellipse cx="${(x+Math.cos(a*Math.PI/180)*3.2).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*3.2).toFixed(1)}" rx="3.4" ry="2.4" fill="#fffdf4" stroke="#d6cfb0" stroke-width=".5" transform="rotate(${a.toFixed(0)} ${x} ${y})"/>`;}
-    return s+`<circle cx="${x}" cy="${y}" r="1.6" fill="#e9d98a"/>`;
+    for(let i=0;i<pts.length;i++){
+      const [x,y,dir]=pts[i];
+      s+=bud(x,y,dir+90+28+R()*14,len*(.9+R()*.2))+bud(x,y,dir-90-28-R()*14,len*(.9+R()*.2));
+      if(i%2) s+=bud(x,y,dir+90+(R()-.5)*30,len*.85);
+    }
+    return s;
+  }
+  function rosebud(x,y,r){
+    return `<g transform="translate(${f(x)} ${f(y)})"><circle r="${r}" fill="url(#rose)" stroke="#5a1624" stroke-width=".6"/><path d="M${f(-r*.45)} ${f(r*.1)}C${f(-r*.4)} ${f(-r*.55)} ${f(r*.5)} ${f(-r*.5)} ${f(r*.4)} ${f(r*.15)}C${f(r*.3)} ${f(r*.55)} ${f(-r*.25)} ${f(r*.45)} ${f(-r*.15)} 0" fill="none" stroke="#f2c6cd" stroke-opacity=".75" stroke-width=".9"/></g>`;
   }
   function leaf(x,y,len,ang){
-    const w=len*.22;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})"><path d="M0 0C${w} ${len*.25} ${w} ${len*.7} 0 ${len}C${-w} ${len*.7} ${-w} ${len*.25} 0 0Z" fill="url(#leaf)" stroke="#173f10" stroke-width=".6"/><path d="M0 2V${len-3}" stroke="#a9d18e" stroke-opacity=".6" stroke-width=".8"/></g>`;
+    const w=len*.24;
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(ang)})"><path d="M0 0C${f(w)} ${f(len*.25)} ${f(w)} ${f(len*.7)} 0 ${f(len)}C${f(-w)} ${f(len*.7)} ${f(-w)} ${f(len*.25)} 0 0Z" fill="url(#gold)" stroke="#8a6224" stroke-width=".6"/><path d="M0 2V${f(len-3)}" stroke="#fff3cf" stroke-opacity=".7" stroke-width=".8"/></g>`;
   }
-  const seq=i=>["o","o","y","o","o","y","y"][i%7];
+  function bell(x,y,h){
+    const w=h*.55;
+    return `<g transform="translate(${f(x)} ${f(y)})"><path d="M0 0V${f(h*.25)}" stroke="#9a6f2a" stroke-width="1"/><path d="M${f(-w*.15)} ${f(h*.3)}C${f(-w*.2)} ${f(h*.55)} ${f(-w*.5)} ${f(h*.75)} ${f(-w*.55)} ${f(h*.92)}H${f(w*.55)}C${f(w*.5)} ${f(h*.75)} ${f(w*.2)} ${f(h*.55)} ${f(w*.15)} ${f(h*.3)}Z" fill="url(#gold)" stroke="#8a6224" stroke-width=".6"/><circle cy="${f(h*.27)}" r="${f(w*.18)}" fill="url(#gold)" stroke="#8a6224" stroke-width=".5"/><circle cy="${f(h)}" r="${f(w*.12)}" fill="#9a6f2a"/></g>`;
+  }
+  const bead=(x,y,r)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="url(#gold)" stroke="#8a6224" stroke-width=".5"/>`;
+
   function toran(W,H,R){
-    let s=`<path d="M0 5H${W}" stroke="#6b3b12" stroke-width="2"/>`, back="", front="";
-    const span=W<500?88:110, n=Math.max(2,Math.round(W/span)), sw=W/n, dip=H*.62, r=H*.085;
-    // hanging mango leaves and a strand at every join
+    const span=W<500?92:118, n=Math.max(2,Math.round(W/span)), sw=W/n, dip=H*.46, bl=H*.13;
+    let back="", front="";
+    // gold cord across the top
+    let s=`<path d="M0 4H${W}" stroke="#b8893a" stroke-width="1.6"/>`;
+    for(let k=0;k<n;k++){
+      const x0=k*sw, pts=[], m=Math.round(sw/(bl*.62));
+      for(let i=1;i<m;i++){
+        const t=i/m, x=x0+t*sw, y=6+4*t*(1-t)*dip, slope=4*(1-2*t)*dip/sw;
+        pts.push([x,y,Math.atan(slope)*180/Math.PI]);
+      }
+      front+=jasmineAlong(pts,bl,R);
+      front+=rosebud(x0+sw/2,6+dip+bl*.3,bl*.42);
+    }
     for(let k=0;k<=n;k++){
       const x=k*sw;
-      back+=leaf(x-6,8,H*.55,24)+leaf(x+6,8,H*.55,-24)+leaf(x,8,H*.66,0);
-      for(let t=0;t<3;t++) front+=bloom(x,14+t*r*1.7,r*(1-t*.08),t==2?"r":"y",R);
+      back+=leaf(x-4,5,H*.42,26)+leaf(x+4,5,H*.42,-26);
+      front+=rosebud(x,8,bl*.5)+`<path d="M${f(x)} ${f(8+bl*.5)}V${f(H*.6)}" stroke="#b8893a" stroke-width="1"/>`+bead(x,H*.48,2.2)+bell(x,H*.6,H*.34);
     }
-    // a drooping swag of marigolds between joins
-    for(let k=0;k<n;k++){
-      const x0=k*sw, m=Math.round(sw/(r*1.55));
-      for(let i=1;i<m;i++){const t=i/m;front+=bloom(x0+t*sw,10+4*t*(1-t)*dip,r,seq(i),R);}
-    }
-    // tight band of flowers along the top beam
-    for(let x=r;x<W;x+=r*1.5) front+=bloom(x,6,r*.9,(Math.round(x/r)%3)?"o":"y",R);
     return s+back+front;
   }
   function strand(W,H,R){
-    const r=W*.36, step=r*1.62, n=Math.floor((H-34)/step);
-    let s=`<path d="M${W/2} 0V${H-18}" stroke="#6b3b12" stroke-width="1.5"/>`;
-    for(let i=0;i<n;i++){
-      const y=r+i*step, x=W/2+Math.sin(i*.7)*1.2;
-      s+= (i%8==5) ? jasmine(x-3,y-2,R)+jasmine(x+3,y+3,R) : bloom(x,y,r*(.92+R()*.12),(i%8<3)?"o":(i%8<5?"y":"o"),R);
+    const bl=W*.5, step=bl*.6, cx=W/2, end=H-W*1.6;
+    let s=`<path d="M${cx} 0V${f(end)}" stroke="#b8893a" stroke-width="1.2"/>`, pts=[];
+    for(let y=bl*.6,i=0;y<end;y+=step,i++){
+      if(i%9===8){ s+=jasmineAlong(pts,bl,R); pts=[]; s+=bead(cx,y-step*.3,2)+rosebud(cx,y+step*.3,bl*.45)+bead(cx,y+step*.95,2); y+=step*1.4; continue; }
+      pts.push([cx,y,90]);
     }
-    const yb=r+n*step;
-    s+=leaf(W/2-2,yb-6,16,25)+leaf(W/2+2,yb-6,16,-25)+bloom(W/2,yb,r*1.1,"r",R);
-    s+=`<path d="M${W/2} ${yb+r}V${H-6}" stroke="#b8893a" stroke-width="1.2"/><circle cx="${W/2}" cy="${H-4}" r="3.5" fill="#d4a63c" stroke="#7a5418"/>`;
+    s+=jasmineAlong(pts,bl,R);
+    s+=leaf(cx-2,end-4,W*.8,28)+leaf(cx+2,end-4,W*.8,-28)+rosebud(cx,end,bl*.55)+bell(cx,end+bl*.5,W*1.05);
     return s;
   }
   function draw(){
@@ -836,7 +843,7 @@ function petals(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const R=Math.random;
   for(let i=0;i<30;i++){
-    const kind = i%5===4 ? "marigold" : "petal";
+    const kind = "petal";
     const size = kind==="petal" ? 16+R()*14 : 16+R()*10;
     const p=document.createElement("div"); p.className="petal";
     const fall=5.5+R()*3.5, delay=R()*2.2;
