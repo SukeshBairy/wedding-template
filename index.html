@@ -124,7 +124,7 @@ html[lang=kn] h2.script,html[lang=kn] .welcome .script,html[lang=kn] .hero .scri
 .mantra.en{font-family:Cinzel;font-size:11px;letter-spacing:.22em;margin-top:2px}
 
 .hero{padding-top:34px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.hero .toran{position:absolute;top:0;height:60px;filter:drop-shadow(0 3px 3px rgba(90,22,36,.22))}
+.hero .toran{position:absolute;top:0;height:38px;filter:drop-shadow(0 3px 3px rgba(90,22,36,.22))}
 .hero .ganesha{width:62px;margin:18px auto 8px}
 .hero .script{font-size:clamp(60px,17vw,84px);margin:4px 0 2px}
 .hero .date-line{font-family:Cinzel;color:var(--maroon);letter-spacing:.26em;font-size:13px}
@@ -647,7 +647,7 @@ document.querySelectorAll("[data-v]").forEach(el=>{ if(V[el.dataset.v]!==undefin
   const bead=(x,y,r)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="url(#gold)" stroke="#8a6224" stroke-width=".5"/>`;
 
   function toran(W,H,R){
-    const span=W<500?92:118, n=Math.max(2,Math.round(W/span)), sw=W/n, dip=H*.46, bl=H*.13;
+    const span=(W<500?92:118)*Math.min(1,H/60), n=Math.max(2,Math.round(W/span)), sw=W/n, dip=H*.46, bl=H*.13;
     let back="", front="";
     // gold cord across the top
     let s=`<path d="M0 4H${W}" stroke="#b8893a" stroke-width="1.6"/>`;
