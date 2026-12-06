@@ -219,7 +219,7 @@ html[lang=kn] .note h4{font-family:"Noto Serif Kannada";letter-spacing:0;font-si
 .wish input,.wish textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1px solid rgba(155,104,67,.4);border-radius:10px;padding:11px 14px;outline:none}
 .wish textarea{min-height:96px;resize:vertical}
 .wish input:focus,.wish textarea:focus{border-color:var(--maroon)}
-.wish .btn{justify-self:center}
+.wish .btns{margin-top:6px}
 
 .thanks{padding-bottom:60px}
 .thanks .script{font-size:clamp(56px,16vw,76px)}
@@ -467,7 +467,7 @@ html[lang=kn] .note h4{font-family:"Noto Serif Kannada";letter-spacing:0;font-si
   <form class="wish" id="wishForm">
     <input id="wishName" required maxlength="60" data-ph-en="Your name" data-ph-kn="ನಿಮ್ಮ ಹೆಸರು" placeholder="Your name">
     <textarea id="wishMsg" required maxlength="600" data-ph-en="Write your wishes here…" data-ph-kn="ನಿಮ್ಮ ಶುಭಾಶಯ ಇಲ್ಲಿ ಬರೆಯಿರಿ…" placeholder="Write your wishes here…"></textarea>
-    <button class="btn solid big" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 01-13.5 7.8L3 21l1.2-4.5A9 9 0 1121 12z"/></svg><span data-en="SEND ON WHATSAPP" data-kn="ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ">SEND ON WHATSAPP</span></button>
+    <div class="btns" id="wishBtns"></div>
   </form>
 </section>
 
@@ -545,9 +545,14 @@ const WEDDING = {
              ofEn:"Parents of Aishwarya Uday", ofKn:"ಐಶ್ವರ್ಯ ಉದಯ್ ಅವರ ತಂದೆ-ತಾಯಿ" }
   },
 
-  /* SEND YOUR WISHES opens WhatsApp. Put a number with country code (e.g. "919800000000")
-     to send wishes straight to that person; leave "" to let the guest pick who to send to. */
-  wishesWhatsApp: "",
+  /* SEND YOUR WISHES opens WhatsApp with the message ready to send to these numbers
+     (country code first, no + or spaces). Which version sends to which number is in wishesTo. */
+  wishesWhatsApp: {
+    groom: { num:"919686853769", en:"SEND TO SUKESH", kn:"ಸುಕೇಶ್‌ಗೆ ಕಳುಹಿಸಿ" },
+    bride: { num:"918147150927", en:"SEND TO AISHWARYA", kn:"ಐಶ್ವರ್ಯಗೆ ಕಳುಹಿಸಿ" }
+  },
+  // groom page -> groom side, bride page -> bride side, friends page -> a button for each
+  wishesTo: { groom:["groom"], bride:["bride"], friends:["groom","bride"] },
 
   /* THREE VERSIONS of the invite, one link each:
        .../groom   .../bride   .../friends   (locally: index.html?v=bride)
@@ -783,11 +788,17 @@ $("#dirBtn").href=dirUrl;
 })();
 
 /* wishes: opens WhatsApp with the message ready to send */
+const WA_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 01-13.5 7.8L3 21l1.2-4.5A9 9 0 1121 12z"/></svg>';
+const WISH_TO=(WEDDING.wishesTo[VERSION]||WEDDING.wishesTo.groom).map(k=>WEDDING.wishesWhatsApp[k]);
+$("#wishBtns").innerHTML = WISH_TO.map(w=>{
+  const en = WISH_TO.length>1 ? w.en : "SEND ON WHATSAPP", kn = WISH_TO.length>1 ? w.kn : "ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ";
+  return `<button class="btn solid big" type="submit" data-num="${w.num}">${WA_ICON}<span data-en="${en}" data-kn="${kn}">${en}</span></button>`;
+}).join("");
 $("#wishForm").onsubmit=e=>{
   e.preventDefault();
   const n=$("#wishName").value.trim(), m=$("#wishMsg").value.trim(); if(!n||!m) return;
   const text=`Dear Sukesh Bairy & Aishwarya Uday,\n\n${m}\n\n- ${n}`;
-  const num=(WEDDING.wishesWhatsApp||"").replace(/\D/g,"");
+  const num=((e.submitter&&e.submitter.dataset.num)||WISH_TO[0].num).replace(/\D/g,"");
   window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`,"_blank","noopener");
 };
 
