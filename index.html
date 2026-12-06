@@ -219,7 +219,8 @@ html[lang=kn] .note h4{font-family:"Noto Serif Kannada";letter-spacing:0;font-si
 .wish input,.wish textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1px solid rgba(155,104,67,.4);border-radius:10px;padding:11px 14px;outline:none}
 .wish textarea{min-height:96px;resize:vertical}
 .wish input:focus,.wish textarea:focus{border-color:var(--maroon)}
-.wish .btns{margin-top:6px}
+.wish .btns{margin-top:6px;flex-direction:column;align-items:center}
+.wish-step{font-size:14px;font-style:italic;color:var(--muted);margin-top:-2px}
 
 .thanks{padding-bottom:60px}
 .thanks .script{font-size:clamp(56px,16vw,76px)}
@@ -548,10 +549,10 @@ const WEDDING = {
   /* SEND YOUR WISHES opens WhatsApp with the message ready to send to these numbers
      (country code first, no + or spaces). Which version sends to which number is in wishesTo. */
   wishesWhatsApp: {
-    groom: { num:"919686853769", en:"SEND TO SUKESH", kn:"ಸುಕೇಶ್‌ಗೆ ಕಳುಹಿಸಿ" },
-    bride: { num:"918147150927", en:"SEND TO AISHWARYA", kn:"ಐಶ್ವರ್ಯಗೆ ಕಳುಹಿಸಿ" }
+    groom: { num:"919686853769", en:"NOW SEND TO SUKESH", kn:"ಈಗ ಸುಕೇಶ್‌ಗೆ ಕಳುಹಿಸಿ" },
+    bride: { num:"918147150927", en:"NOW SEND TO AISHWARYA", kn:"ಈಗ ಐಶ್ವರ್ಯಗೆ ಕಳುಹಿಸಿ" }
   },
-  // groom page -> groom side, bride page -> bride side, friends page -> a button for each
+  // groom page -> groom side, bride page -> bride side, friends page -> both, one after the other
   wishesTo: { groom:["groom"], bride:["bride"], friends:["groom","bride"] },
 
   /* THREE VERSIONS of the invite, one link each:
@@ -790,16 +791,30 @@ $("#dirBtn").href=dirUrl;
 /* wishes: opens WhatsApp with the message ready to send */
 const WA_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 01-13.5 7.8L3 21l1.2-4.5A9 9 0 1121 12z"/></svg>';
 const WISH_TO=(WEDDING.wishesTo[VERSION]||WEDDING.wishesTo.groom).map(k=>WEDDING.wishesWhatsApp[k]);
-$("#wishBtns").innerHTML = WISH_TO.map(w=>{
-  const en = WISH_TO.length>1 ? w.en : "SEND ON WHATSAPP", kn = WISH_TO.length>1 ? w.kn : "ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ";
-  return `<button class="btn solid big" type="submit" data-num="${w.num}">${WA_ICON}<span data-en="${en}" data-kn="${kn}">${en}</span></button>`;
-}).join("");
+// WhatsApp links reach one number at a time, so with two numbers the same button
+// sends to the first, then changes to "Now send to …" for the second.
+let wishStep=0;
+function wishLabel(){
+  let en="SEND ON WHATSAPP", kn="ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ";
+  if(WISH_TO.length>1){
+    if(wishStep===0){ en="SEND TO BOTH ON WHATSAPP"; kn="ಇಬ್ಬರಿಗೂ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ"; }
+    else if(wishStep<WISH_TO.length){ en=WISH_TO[wishStep].en; kn=WISH_TO[wishStep].kn; }
+    else { en="SENT TO BOTH · THANK YOU!"; kn="ಇಬ್ಬರಿಗೂ ಕಳುಹಿಸಲಾಗಿದೆ · ಧನ್ಯವಾದಗಳು!"; }
+  }
+  const step = WISH_TO.length>1 && wishStep>0 && wishStep<WISH_TO.length
+    ? `<p class="wish-step" data-en="${wishStep} of ${WISH_TO.length} sent" data-kn="${WISH_TO.length}ರಲ್ಲಿ ${wishStep} ಕಳುಹಿಸಲಾಗಿದೆ">${document.documentElement.lang==="kn"?`${WISH_TO.length}ರಲ್ಲಿ ${wishStep} ಕಳುಹಿಸಲಾಗಿದೆ`:`${wishStep} of ${WISH_TO.length} sent`}</p>` : "";
+  const cur = document.documentElement.lang==="kn" ? kn : en;
+  $("#wishBtns").innerHTML = `<button class="btn solid big${wishStep>0&&wishStep<WISH_TO.length?" pulse":""}" type="submit">${WA_ICON}<span data-en="${en}" data-kn="${kn}">${cur}</span></button>${step}`;
+}
+wishLabel();
 $("#wishForm").onsubmit=e=>{
   e.preventDefault();
   const n=$("#wishName").value.trim(), m=$("#wishMsg").value.trim(); if(!n||!m) return;
+  if(wishStep>=WISH_TO.length) wishStep=0;
   const text=`Dear Sukesh Bairy & Aishwarya Uday,\n\n${m}\n\n- ${n}`;
-  const num=((e.submitter&&e.submitter.dataset.num)||WISH_TO[0].num).replace(/\D/g,"");
+  const num=WISH_TO[wishStep].num.replace(/\D/g,"");
   window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`,"_blank","noopener");
+  if(WISH_TO.length>1){ wishStep++; wishLabel(); }
 };
 
 /* scroll reveal */
