@@ -1,9 +1,5 @@
 {
   "buildCommand": null,
   "outputDirectory": ".",
-  "framework": null,
-  "trailingSlash": false,
-  "rewrites": [
-    { "source": "/(groom|bride|friends)", "destination": "/index.html" }
-  ]
+  "framework": null
 }
