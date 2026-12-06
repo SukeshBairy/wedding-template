@@ -158,6 +158,7 @@ html[lang=kn] .invite-card .big{font-family:"Noto Serif Kannada";font-size:26px}
 html[lang=kn] .fam h3{font-family:"Noto Serif Kannada";font-weight:700;font-size:17px}
 .fam p{font-size:16px;margin-top:8px}
 .fam .of{color:var(--muted);font-style:italic;font-size:15px}
+.fam .sib{margin:12px auto 0;padding-top:10px;border-top:1px solid rgba(184,137,58,.45);max-width:220px;font-size:15.5px;color:var(--ink)}
 html[lang=kn] .fam p{font-family:"Noto Serif Kannada";font-size:14px}
 
 .events{display:grid;gap:16px;margin-top:22px}
@@ -543,7 +544,9 @@ const WEDDING = {
              ofEn:"Parents of Sukesh Bairy", ofKn:"ಸುಕೇಶ್ ಬೈರಿ ಅವರ ತಂದೆ-ತಾಯಿ" },
     bride: { titleEn:"Bride's Family", titleKn:"ವಧುವಿನ ಕುಟುಂಬ",
              namesEn:"Shri Uday Shankar<br>&amp; Smt Meera Uday", namesKn:"ಶ್ರೀ ಉದಯ್ ಶಂಕರ್<br>ಮತ್ತು ಶ್ರೀಮತಿ ಮೀರಾ ಉದಯ್",
-             ofEn:"Parents of Aishwarya Uday", ofKn:"ಐಶ್ವರ್ಯ ಉದಯ್ ಅವರ ತಂದೆ-ತಾಯಿ" }
+             ofEn:"Parents of Aishwarya Uday", ofKn:"ಐಶ್ವರ್ಯ ಉದಯ್ ಅವರ ತಂದೆ-ತಾಯಿ",
+             // optional: brothers/sisters, shown under the parents (add the same to groom if needed)
+             sibEn:"Sister · Santhrupthi Uday", sibKn:"ಸಹೋದರಿ · ಸಂತೃಪ್ತಿ ಉದಯ್" }
   },
 
   /* SEND YOUR WISHES opens WhatsApp with the message ready to send to these numbers
@@ -723,7 +726,8 @@ function render(){
     <div class="fam reveal in"><svg class="crown"><use href="#i-crown"/></svg>
       <h3>${kn?f.titleKn:f.titleEn}</h3>
       <p class="${K}">${kn?f.namesKn:f.namesEn}</p>
-      <p class="of ${K}">${kn?f.ofKn:f.ofEn}</p></div>`}).join("");
+      <p class="of ${K}">${kn?f.ofKn:f.ofEn}</p>${f.sibEn?`
+      <p class="sib ${K}">${kn?f.sibKn:f.sibEn}</p>`:""}</div>`}).join("");
 
   $("#eventCards").innerHTML = WEDDING.events.map(ev=>`
     <article class="ev reveal in" id="${ev.id}">
