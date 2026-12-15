@@ -601,8 +601,8 @@ const WEDDING = {
       { src:"couple-3.jpg", en:"A tender moment", kn:"ಮಧುರ ಕ್ಷಣ", tall:true },
       { src:"couple-mirror.jpg", en:"Caught in the mirror", kn:"ಕನ್ನಡಿಯಲ್ಲಿ ಕಂಡ ನಗು" }
     ],
-    layout:"stack", pics:[1,2,3],
-    ledeEn:"A few frames of us", ledeKn:"ನಮ್ಮ ಕೆಲವು ಕ್ಷಣಗಳು"
+    layout:"stack", pics:[1],
+    ledeEn:"A moment to cherish", ledeKn:"ಸವಿನೆನಪಿನ ಕ್ಷಣ"
   }
 };
 /* ===================================================== */
@@ -825,7 +825,7 @@ $("#dirBtn").href=dirUrl;
 (function(){
   const P=WEDDING.photos, cfg=P;
   const layout=(new URLSearchParams(location.search).get("photos")||cfg.layout).toLowerCase();
-  const pics=(layout==="single"?cfg.pics.slice(0,1):(cfg.pics.length>1?cfg.pics:[1,2,3,4])).map(i=>P.all[i-1]);
+  const pics=(layout==="single"?cfg.pics.slice(0,1):cfg.pics).map(i=>P.all[i-1]);
   const img=(p,cls="")=>`<img class="ph ${cls}" src="${ASSETS}photos/${p.src}" alt="Sukesh and Aishwarya" loading="lazy">`;
   const cap=p=>`<span data-en="${p.en}" data-kn="${p.kn}">${p.en}</span>`;
   const lede=$("#usLede"); lede.dataset.en=cfg.ledeEn; lede.dataset.kn=cfg.ledeKn; lede.textContent=cfg.ledeEn;
